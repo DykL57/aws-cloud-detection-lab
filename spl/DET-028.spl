@@ -1,0 +1,7 @@
+index=aws sourcetype=aws:cloudtrail earliest=-24h _index_earliest=-15m@m _index_latest=@m
+    eventName IN (StopLogging, DeleteTrail, UpdateTrail, PutEventSelectors)
+| eval outcome=if(errorCode="success", "SUCCEEDED - logging changed", "ATTEMPTED - ".errorCode)
+| rename userIdentity.arn as actor_arn
+| stats min(_time) as first_seen, count, values(eventName) as actions, values(outcome) as outcome,
+    values(requestParameters.name) as trails by actor_arn, sourceIPAddress
+| convert ctime(first_seen)

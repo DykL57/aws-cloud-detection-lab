@@ -1,0 +1,8 @@
+index=aws sourcetype=aws:cloudtrail earliest=-24h _index_earliest=-30m@m _index_latest=@m
+    eventName IN (CreateUser, AttachUserPolicy) errorCode="success"
+| eval target_user='requestParameters.userName'
+| eval is_admin=if(eventName="AttachUserPolicy" AND like('requestParameters.policyArn', "%AdministratorAccess"), 1, 0)
+| stats min(_time) as first_seen, values(eventName) as actions, max(is_admin) as admin
+    by target_user, userIdentity.arn, sourceIPAddress
+| where mvcount(actions)=2 AND admin=1
+| convert ctime(first_seen)

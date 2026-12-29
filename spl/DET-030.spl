@@ -1,0 +1,6 @@
+index=aws sourcetype=aws:cloudtrail earliest=-24h _index_earliest=-15m@m _index_latest=@m
+    eventName=CreateAccessKey errorCode="success"
+| eval actor=mvindex(split('userIdentity.arn', "/"), -1)
+| eval target='requestParameters.userName'
+| where isnotnull(target) AND target!=actor
+| table _time, actor, target, userIdentity.arn, sourceIPAddress, responseElements.accessKey.accessKeyId

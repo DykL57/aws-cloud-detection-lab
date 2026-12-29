@@ -1,0 +1,12 @@
+index=aws sourcetype=aws:cloudtrail earliest=-24h _index_earliest=-30m@m _index_latest=@m
+    eventSource=iam.amazonaws.com eventName IN (List*, Get*)
+    NOT userAgent IN ("*Mozilla*", "*console.amazonaws.com*", "AWS Internal")
+| rename userIdentity.arn as actor_arn
+| stats min(_time) as first_seen, max(_time) as last_seen, count,
+    dc(eventName) as unique_actions, values(eventName) as actions,
+    count(eval(errorCode!="success")) as failed_calls,
+    dc(sourceIPAddress) as ip_count, values(sourceIPAddress) as source_ips,
+    values(userAgent) as user_agents by actor_arn
+| where unique_actions>=5
+| eval source_ips=mvjoin(source_ips, ", ")
+| convert ctime(first_seen) ctime(last_seen)
