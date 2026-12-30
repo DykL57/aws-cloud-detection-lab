@@ -1,0 +1,4 @@
+index=aws sourcetype=aws:cloudtrail earliest=-90d latest=-7d@d
+| eval actor=replace('userIdentity.arn', "^(arn:aws:sts::\d+:assumed-role/[^/]+)/.*", "\1")
+| stats earliest(_time) as first_seen by actor, eventSource, eventName
+| outputlookup aws_identity_action_baseline.csv

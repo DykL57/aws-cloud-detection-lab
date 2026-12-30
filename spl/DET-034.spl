@@ -1,0 +1,13 @@
+index=aws sourcetype=aws:cloudtrail earliest=-24h _index_earliest=-30m@m _index_latest=@m
+    NOT userIdentity.arn="*:assumed-role/AWSServiceRole*"
+| eval actor=replace('userIdentity.arn', "^(arn:aws:sts::\d+:assumed-role/[^/]+)/.*", "\1")
+| eval key=actor."|".eventSource."|".eventName
+| search NOT
+    [ | inputlookup aws_identity_action_baseline.csv
+      | eval key=actor."|".eventSource."|".eventName
+      | fields key | format ]
+| stats dc(eventSource) as new_services, dc(eventName) as new_actions,
+    values(eventSource) as services, values(eventName) as actions,
+    values(sourceIPAddress) as src_ips, min(_time) as first_time by actor
+| where new_services>=3
+| convert ctime(first_time)
