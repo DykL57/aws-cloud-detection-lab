@@ -11,6 +11,7 @@ Detection engineering for AWS CloudTrail in Splunk, built with a purple-team met
 | DET-030 | Access Key Created For Another User | Persistence | T1098.001 |
 | DET-031 | IAM Discovery Burst | Discovery | T1087.004 |
 | DET-032 | Access Denied Burst | Discovery | T1526 |
+| DET-034 | First-Seen Cross-Service Discovery (UEBA) | Discovery | T1526 |
 
 ## Ingestion pipeline
 
